@@ -1,0 +1,18 @@
+class Pcsc < Formula
+  desc "PC/SC smartcard reader and card inspection CLI (cgo-free)"
+  homepage "https://github.com/smartcard-go/pcsc"
+  head "https://github.com/smartcard-go/pcsc.git", branch: "main"
+  license "MIT"
+
+  depends_on "go" => :build
+
+  def install
+    ENV["CGO_ENABLED"] = "0"
+    system "go", "build", *std_go_args(ldflags: "-s -w"), "./cmd/pcsc"
+    generate_completions_from_executable(bin/"pcsc", "completion")
+  end
+
+  test do
+    assert_match "pcsc", shell_output("#{bin}/pcsc --help")
+  end
+end
